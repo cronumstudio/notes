@@ -1,0 +1,11 @@
+data
+data-dev
+node_modules
+.git
+**/.git
+.env
+*.log
+*.db
+*.db-*
+.claude
+CLAUDE.local.md

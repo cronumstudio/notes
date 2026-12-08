@@ -1,0 +1,9 @@
+# Unix line endings, always.
+#
+# This folder is not only the repository: it is what the container mounts and
+# runs. If git converted files to Windows format, start-up would fail with an
+# incomprehensible "bad interpreter".
+* text=auto eol=lf
+
+*.png binary
+*.db binary

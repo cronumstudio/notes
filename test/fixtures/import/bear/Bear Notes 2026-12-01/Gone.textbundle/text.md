@@ -1,0 +1,3 @@
+# Gone
+
+Thrown away.

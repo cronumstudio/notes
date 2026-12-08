@@ -1,0 +1,410 @@
+/*
+ * What is Notes' own, on top of the suite's web kit (tokens.css, kit.css): the
+ * list of notes, the open note and its editor. Colours, type and spacing come
+ * from the kit's variables, so light, dark and the product's violet follow by
+ * themselves. Logical properties (inline/block) throughout.
+ */
+
+/* --------------------------------- the frame ------------------------------- */
+
+/* What Notes is drawn in (main.js mount): the whole page on its own, a window of Cronum Work's
+   one-document shell there. Its narrow layouts follow its width, not the screen's (@container
+   notes below), so a narrow window on a wide screen reads as a phone's, and the page alone as before.
+   The container is Notes' frame, the kit's .kit-app (fixed over the whole screen on its own page,
+   the whole window in Work), named `notes` besides its own name; and the window's body in Work.
+   Never the page's body: a container holds what is fixed in it on some browsers, and the frame,
+   fixed in a body with nothing else in it, would have no height. */
+.kit-app { container-name: kit-app notes; }
+.notes-app:not(body) { container: notes / inline-size; }
+
+/* --------------------------------- sidebar -------------------------------- */
+
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: var(--look-r-xs); flex: none; }
+
+/* What is shared, one's own or someone else's, has the kit's mark (navItem `shared`, sharedMark): on
+   the corner of a notebook's colour, after a group's name. A group someone shares with the person
+   says whose it is under its name. A group is the kit's (navGroup), in the Clean look too: these
+   two are what Notes puts after its name, its `extra`. */
+/* A long name gives way to it: the heading wraps for whose it is, and the mark went under the name. */
+.kit-nav-group__name:has(> .nav-owner) { flex-wrap: wrap; row-gap: 0; }
+.kit-nav-group__name:has(> .nav-owner):has(> .kit-nav__shared) > .kit-nav-group__label { max-width: calc(100% - 19px); }
+.nav-owner { flex-basis: 100%; font-weight: 400; font-size: var(--look-caption); color: var(--kit-muted); line-height: 1.2; }
+.note-row__title .note-row__shared { width: 13px; height: 13px; opacity: .7; }
+
+/* ---------------------------------- list ---------------------------------- */
+
+/* The list's head is the kit's (shell.head), and so is its «…» (moreButton); its entries are Notes'. */
+
+/* The rows start at the margin, as every module's (Tasks' and Projects' cards, Next's rows): so
+   does the colour of a row marked, hovered or swiped, and its text 12 px further in.
+   Under the last row, room for the kit's floating + (56 px, 16 px off the pane's foot), which is
+   over the list at every width: it never hides a row scrolled to the end. */
+.note-list { padding: 6px var(--look-gutter) 96px; }
+/* A row swiped slides itself, its colour beside it (the kit's rowSwipe, views.js noteSwipe): what
+   goes past the list's edge is cut there, so the pane never has something to scroll sideways. */
+.note-list { overflow-x: clip; }
+.note-list__more { height: 1px; }
+/* A search's heading with how many (views.js), over the list and in line with the rows' words. */
+.note-list__found { margin: 14px 0 0; padding-inline: calc(var(--look-gutter) + 12px); }
+/* Above the trash's rows, how long it keeps them (views.js createList), in line with their text. */
+.trash-keeps { padding-block: 10px 0; padding-inline: calc(var(--look-gutter) + 12px) var(--look-gutter); }
+.trash-keeps[hidden] { display: none; }
+.note-row {
+  display: grid; gap: 3px; width: 100%; text-align: start; padding: var(--look-row-y) 12px; margin: 0;
+  border: 0; border-radius: var(--look-r-md); background: none; cursor: pointer; color: var(--kit-text);
+}
+.note-row + .note-row { margin-block-start: 2px; }
+/* Open, the kit's soft background (.kit-list-row[aria-current], rule 17 of its web-kit.md), hovered or not. */
+.note-row:not([aria-current="true"]):hover { background: var(--kit-hover); }
+.note-row:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: -2px; }
+.note-row--static { cursor: default; }
+.note-row--static:hover { background: none; }
+.note-row__title {
+  display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--look-body); min-width: 0;
+}
+.note-row__title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-row__title .kit-icon { width: 15px; height: 15px; flex: none; color: var(--kit-muted); }
+.note-row__pin { color: var(--kit-accent) !important; }
+.note-row__text {
+  color: var(--kit-muted); font-size: var(--look-callout); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.note-row__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--look-footnote); color: var(--kit-muted);
+}
+.note-row__meta time { font-variant-numeric: tabular-nums; }
+.note-row__notebook { display: inline-flex; align-items: center; gap: 5px; }
+.note-row__notebook .swatch { width: 8px; height: 8px; border-radius: 2px; }
+:root[data-look="clean"] .note-row__notebook .swatch { border-radius: var(--look-r-xs); }
+.note-row__tag { color: var(--kit-accent); }
+
+/* ---------------------------------- note ---------------------------------- */
+
+.note-none { display: grid; place-items: center; min-height: 100%; padding: 24px; }
+.note { max-width: 760px; margin: 0 auto; padding: 0 var(--look-gutter) 120px; }
+/* The note's head is the kit's (shell.head, ← on a phone), within the note's width. */
+.note > .kit-head { padding-inline: 0; margin-block-end: 6px; }
+/* The notebook's name shrinks, instead of pushing the pin and the menu off the line. */
+.note-notebook {
+  display: inline-flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--kit-border);
+  background: var(--kit-panel); color: var(--kit-text); font-size: var(--look-subhead); cursor: pointer;
+}
+.note-notebook > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-notebook .kit-icon { width: 15px; height: 15px; color: var(--kit-muted); }
+.note-notebook:disabled { cursor: default; opacity: 1; }
+
+.note-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.note-tags:empty { display: none; }
+/* A tag is the kit's chip (pressed while chosen, the kit's too), its words in the accent. */
+.kit-chip.note-tag:not([aria-pressed="true"]) { color: var(--kit-accent); }
+
+/* What the note is linked with in Cronum Work (the kit's Linked row): under its tags. */
+.note > .kit-linked { margin: 4px 0 10px; }
+
+.note-trashed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.note-trashed > span { flex: 1; min-width: 12ch; }
+
+.note-body { min-height: 40vh; }
+.note-body > .kit-md { font-size: max(16px, var(--look-body)); }
+.note-empty { color: var(--kit-muted); font-style: italic; }
+.note-foot { margin-block-start: 28px; color: var(--kit-muted); font-size: var(--look-footnote); }
+
+/* --------------------------------- editor --------------------------------- */
+
+/* The bar rides in the note's head, under its line, and stays on top while the note scrolls. */
+.note-format {
+  margin-block-start: 8px;
+  display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--look-r-md);
+  border: 1px solid var(--kit-border); background: var(--kit-panel); width: fit-content; max-width: 100%;
+}
+:root[data-look="clean"] .note-format { margin-block-start: var(--look-bar-y); }
+.note-format__btn {
+  min-width: 34px; height: 34px; padding: 0 7px; border: 0; border-radius: var(--look-r-sm); background: none;
+  color: var(--kit-text); cursor: pointer; display: inline-grid; place-items: center;
+}
+.note-format__btn:hover:not(:disabled) { background: var(--kit-hover); }
+.note-format__btn[hidden] { display: none; }
+.note-format__btn:disabled { opacity: .35; cursor: default; }
+.note-format__sep { align-self: stretch; width: 1px; margin: 6px 3px; background: var(--kit-border); }
+.note-format__btn[aria-pressed="true"] { color: var(--kit-accent); background: var(--kit-accent-soft); }
+.note-format__btn .kit-icon { width: 17px; height: 17px; }
+/* The bar's room is the note's head (the kit's `kit-head` container), whatever the window and the
+   panes beside it. Its eighteen buttons take 663 px: a little less and the last one or two went to
+   a line of their own, the head 36 px taller for one icon. Down to 609 px, narrower buttons keep
+   them on one line; under that, two even lines of nine (narrower buttons again where nine don't
+   fit, under 340 px); and under 312 px, a phone of 320, three of six: never one or two alone. */
+@container kit-head (609px <= width < 663px) {
+  .note-format__btn { min-width: 31px; padding: 0 5px; }
+}
+@container kit-head (width < 609px) {
+  .note-format { max-width: 351px; }
+}
+@container kit-head (width < 340px) {
+  .note-format__btn { min-width: 31px; padding: 0 5px; }
+}
+@container kit-head (width < 312px) {
+  .note-format { max-width: 230px; }
+}
+
+.kit-menu__who:has(> .table-pick) { border: 0; margin: 0; padding: 6px; }
+.table-pick { display: grid; gap: 8px; justify-items: center; }
+.table-pick__grid { display: grid; gap: 3px; }
+.table-pick__cell {
+  width: 24px; height: 24px; padding: 0; border-radius: var(--look-r-xs); cursor: pointer;
+  border: 1px solid var(--kit-border); background: var(--kit-panel);
+}
+.table-pick__cell.is-on { background: var(--kit-accent-soft); border-color: var(--kit-accent); }
+.table-pick__cell:focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 1px; }
+.table-pick__size { font-size: var(--look-footnote); color: var(--kit-muted); }
+
+/* The note as it reads (the kit's .kit-md), with what writing in it needs. */
+.note-body .note-editor { min-height: 50vh; padding: 4px 0; font-size: max(16px, var(--look-body)); caret-color: var(--kit-accent); }
+.note-editor:focus { outline: none; }
+.note-editor[contenteditable="false"] { min-height: 0; }
+/* Room under the last line: nobody writes on the screen's edge. */
+.note:has(.note-editor[contenteditable="true"]) { padding-block-end: 45vh; }
+.note-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder); float: inline-start; height: 0; color: var(--kit-muted); pointer-events: none;
+}
+.note-editor li p { margin: 0; }
+.note-editor li p + p { margin-block-start: .5em; }
+.note-editor ul[data-type="taskList"] { list-style: none; padding-inline-start: 0; }
+.note-editor li[data-checked] { display: flex; gap: 9px; align-items: flex-start; }
+.note-editor li[data-checked] > label { flex: none; margin-block-start: .2em; user-select: none; }
+.note-editor li[data-checked] > label > input { display: block; width: 18px; height: 18px; margin: 0; accent-color: var(--kit-accent); cursor: pointer; }
+.note-editor li[data-checked] > div { flex: 1; min-width: 0; }
+.note-editor li[data-checked="true"] > div > p { color: var(--kit-muted); text-decoration: line-through; }
+.note-editor li[data-checked] ul[data-type="taskList"] { margin: .15em 0; }
+/* A table as the note's public page draws it (shared.css): rounded, lines between its cells, its
+   heading row on a light ground, figures of one width so amounts line up. Each column is as wide
+   as what it holds, never squeezed until its words break letter by letter: a short value keeps to
+   one line, a sentence wraps at a width it reads well at, and a table wider than the note scrolls
+   inside itself. */
+.note-editor .tableWrapper { overflow-x: auto; margin: .25em 0 1.1em; }
+.note-editor .tableWrapper > table {
+  display: table; margin: 0;
+  width: max-content;
+  border-collapse: separate; border-spacing: 0;
+  border: 1px solid var(--kit-border); border-radius: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.note-editor th > p, .note-editor td > p { margin: 0; }
+.note-editor .tableWrapper :is(th, td) > p { max-width: 22em; }
+.note-editor .tableWrapper :is(th, td) {
+  position: relative; min-width: 4em; vertical-align: top;
+  overflow-wrap: break-word;
+  border: 0;
+  border-inline-end: 1px solid var(--kit-border);
+  border-bottom: 1px solid var(--kit-border);
+  padding: 8px 12px;
+}
+.note-editor .tableWrapper tr > :last-child { border-inline-end: 0; }
+.note-editor .tableWrapper tr:last-child > * { border-bottom: 0; }
+.note-editor .tableWrapper th { font-weight: 600; background: color-mix(in oklab, var(--kit-text) 5%, transparent); }
+/* The heading row's ground follows the table's rounded corners. */
+.note-editor .tableWrapper tr:first-child > :first-child { border-start-start-radius: 11px; }
+.note-editor .tableWrapper tr:first-child > :last-child { border-start-end-radius: 11px; }
+.note-editor .tableWrapper tr:last-child > :first-child { border-end-start-radius: 11px; }
+.note-editor .tableWrapper tr:last-child > :last-child { border-end-end-radius: 11px; }
+.note-editor .tableWrapper .selectedCell { background: var(--kit-accent-soft); }
+.note-editor img.ProseMirror-selectednode { outline: 2px solid var(--kit-accent); }
+.note-editor a { cursor: pointer; }
+
+/* --------------------------------- dialogs -------------------------------- */
+
+.tag-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.move-row { width: 100%; border: 0; background: none; text-align: start; cursor: pointer; color: var(--kit-text); }
+.move-row:hover { background: var(--kit-hover); }
+.move-row[aria-current="true"] { font-weight: 600; }
+.move-row .kit-icon { width: 17px; height: 17px; color: var(--kit-muted); }
+.history { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 14px; min-height: 280px; }
+.history-list { align-self: start; max-height: 60vh; overflow-y: auto; }
+.history-list .kit-list__row { width: 100%; border: 0; background: none; text-align: start; cursor: pointer; color: var(--kit-text); }
+.history-list .kit-list__row[aria-current="true"] { background: var(--kit-accent-soft); }
+.history-list .kit-icon { width: 16px; height: 16px; color: var(--kit-muted); }
+.history-preview { min-width: 0; max-height: 60vh; overflow-y: auto; padding: 4px 6px; }
+.history-marks { margin-bottom: 4px; font-size: var(--look-subhead); }
+.history-hint { margin: 0 0 12px; }
+/* What a version changed (dialogs.js): a bar beside each block written, taken out or edited,
+   and in an edited one its words. Each list item is drawn as a list of one: no gap between them. */
+.changes > .change { padding-inline-start: 10px; border-inline-start: 3px solid transparent; }
+.changes > .change > :last-child { margin-bottom: 0; }
+.changes > .change:first-child > :first-child { margin-top: 0; }
+.changes > .change + .change { margin-top: .75em; }
+.changes > .change:has(> :is(ul, ol)) + .change:has(> :is(ul, ol)) { margin-top: 0; }
+.changes > .change--ins { border-color: var(--kit-ok); background: color-mix(in oklab, var(--kit-ok) 9%, transparent); }
+.changes > .change--del { border-color: var(--kit-danger); color: var(--kit-muted); text-decoration: line-through; }
+.changes > .change--changed { border-color: var(--kit-accent); }
+.changes ins { text-decoration: none; background: color-mix(in oklab, var(--kit-ok) 22%, transparent); border-radius: var(--look-r-xs); padding: 0 1px; }
+.changes del { color: var(--kit-danger); text-decoration: line-through; }
+/* Pictures in a note: as wide as the note at most, a tap away from the whole (files.js). */
+.note-editor img { max-width: 100%; height: auto; border-radius: var(--look-r-sm); vertical-align: bottom; }
+.note-editor img.ProseMirror-selectednode { outline: 2px solid var(--kit-accent); outline-offset: 2px; }
+/* A note's files (dialogs.js filesDialog). */
+.note-files .kit-list__row { gap: 10px; }
+.note-files__thumb { width: 40px; height: 40px; flex: none; border-radius: var(--look-r-sm); object-fit: cover; background: var(--kit-hover); }
+.note-files__thumb--doc { display: grid; place-items: center; color: var(--kit-muted); }
+
+.note-files__name { color: var(--kit-text); text-decoration: none; min-width: 0; }
+.note-files__name > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A note with nothing written yet: the templates to start from (views.js). */
+.note-starters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 14px; }
+.note-starters[hidden] { display: none; }
+.note-starters__label { font-size: var(--look-footnote); color: var(--kit-muted); margin-inline-end: 2px; }
+/* One's own template, its text as Markdown (dialogs.js templateDialog). */
+.template-body { font: var(--look-callout)/1.5 var(--kit-font-mono); min-height: 180px; resize: vertical; }
+.boot-error { margin: 24px; }
+
+/* --------------------------------- drawing -------------------------------- */
+
+/* The drawing sheet (drawing.js): the whole screen, the steps on top, the page in the middle and
+   the tools under it, within the phone's safe areas. The page is white whatever the theme: the
+   picture it makes is. Nothing on it is selected or called out by a long press. */
+.ink-sheet[open] {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; display: flex; flex-direction: column; background: var(--kit-bg); color: var(--kit-text);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.ink-sheet::backdrop { background: var(--kit-bg); }
+.ink-sheet__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; border-block-end: 1px solid var(--kit-border);
+}
+.ink-sheet__steps { display: flex; gap: 2px; }
+.ink-btn {
+  width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 10px;
+  background: none; color: var(--kit-text); cursor: pointer;
+}
+.ink-btn:hover:not(:disabled) { background: var(--kit-hover); }
+.ink-btn:disabled { opacity: .35; cursor: default; }
+.ink-btn .kit-icon { width: 19px; height: 19px; }
+/* The page is drawn inside the stage's canvases (ink.js), zoomed and moved there. */
+.ink-stage {
+  position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: crosshair;
+  background: color-mix(in oklab, var(--kit-text) 6%, var(--kit-bg));
+}
+/* With the eraser, the pointer is the eraser itself: ink.js draws its circle, at its size, where it is. */
+.ink-sheet[data-tool="eraser"] .ink-stage { cursor: none; }
+.ink-zoom {
+  position: absolute; z-index: 1; inset-block-start: 10px; inset-inline-end: 10px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--kit-border); border-radius: 999px; background: var(--kit-panel); color: var(--kit-text);
+  font: 600 12.5px/1 var(--kit-font); font-variant-numeric: tabular-nums; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.ink-zoom[hidden] { display: none; }
+/* A word over the page for a moment (drawing.js tell): which kind of eraser is in hand. */
+.ink-hint {
+  position: absolute; z-index: 1; inset-inline: 0; inset-block-end: 14px; width: fit-content; max-width: calc(100% - 24px);
+  margin-inline: auto; padding: 7px 14px; border-radius: 16px; background: var(--kit-text); color: var(--kit-bg);
+  font: 600 13px/1.3 var(--kit-font); text-align: center; pointer-events: none;
+  opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s;
+}
+.ink-hint.is-on { opacity: .92; translate: 0 0; }
+.ink-sheet__tray {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-block-start: 1px solid var(--kit-border);
+}
+.ink-group { display: flex; align-items: center; gap: 4px; }
+.ink-tool, .ink-size {
+  height: 44px; display: inline-grid; place-items: center; border: 0; border-radius: 10px;
+  background: none; color: var(--kit-muted); cursor: pointer;
+}
+.ink-tool { width: 44px; }
+.ink-tool .kit-icon { width: 22px; height: 22px; }
+.ink-tool[aria-checked="true"] { color: var(--ink-now); background: var(--kit-accent-soft); }
+.ink-tool--eraser[aria-checked="true"] { color: var(--kit-text); }
+.ink-size { width: 36px; }
+.ink-size__dot { display: block; border-radius: 50%; background: var(--ink-now); opacity: .45; }
+.ink-size[data-size="0"] .ink-size__dot { width: 5px; height: 5px; }
+.ink-size[data-size="1"] .ink-size__dot { width: 9px; height: 9px; }
+.ink-size[data-size="2"] .ink-size__dot { width: 15px; height: 15px; }
+.ink-size[aria-checked="true"] .ink-size__dot { opacity: 1; box-shadow: 0 0 0 3px var(--kit-bg), 0 0 0 4.5px var(--kit-border); }
+.ink-color {
+  width: 30px; height: 30px; margin: 4px 3px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+}
+.ink-color[aria-checked="true"] { outline: 2.5px solid var(--kit-text); outline-offset: 2.5px; }
+:is(.ink-btn, .ink-tool, .ink-size, .ink-color):focus-visible { outline: 2px solid var(--kit-accent); outline-offset: 1px; }
+/* The drawing's sheet covers the whole screen, in a window too: its own rules go by the screen. */
+@media (max-width: 400px) {
+  /* "Abbrechen", three steps and "Fertig" (German for Cancel and Done) went 3 px past a 320 px
+     screen: a tighter head, and steps a little narrower, still a finger wide. */
+  .ink-sheet__head { padding-inline: 8px; gap: 4px; }
+  .ink-sheet__head .ink-btn { width: 36px; }
+  .ink-sheet__tray { gap: 6px 10px; padding-inline: 6px; }
+  .ink-tool { width: 40px; }
+  .ink-size { width: 32px; }
+  .ink-color { margin-inline: 2px; }
+}
+
+/* --------------------------------- phones --------------------------------- */
+
+/* Notes as narrow as a phone: the page on one, or its window in Cronum Work. */
+@container notes (max-width: 640px) {
+  .note-format__btn { min-width: 31px; padding: 0 5px; }
+}
+/* On a phone's width the note's notebook was left one or two letters beside the "Saved" word:
+   there "saved" and "saving" are their ✓ and their spinner alone,
+   the word still said to whoever listens; offline and errors keep their words. */
+@container notes (max-width: 420px) {
+  .note > .kit-head .kit-saved:not([class*="kit-saved--"]) > span:last-child {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+/* The history is a dialog over the screen, as wide as the screen lets it be. */
+@media (max-width: 640px) {
+  .history { grid-template-columns: 1fr; }
+  .history-list { max-height: 30vh; }
+}
+
+/* ---------------------------------- clean --------------------------------- */
+
+/* The Clean look: the note's first line, its title, as a view's large title. Sizes come from
+   the --look-* variables above. (The share list's eyebrow is the kit's, kit.css .kit-share__heading.) */
+:root[data-look="clean"] .note-body .note-editor > h1:first-child,
+:root[data-look="clean"] .note-body > .kit-md > h1:first-child {
+  font-size: var(--look-large-title); font-weight: 700; letter-spacing: -.022em;
+}
+:root[data-look="clean"] .note-row__title .kit-icon { width: 17px; height: 17px; }
+/* The list as an iPhone's: a hairline between notes, the text in line with the title. */
+:root[data-look="clean"] .note-row { position: relative; }
+:root[data-look="clean"] .note-row + .note-row { margin-block-start: 0; }
+:root[data-look="clean"] .note-row + .note-row::before {
+  content: ""; position: absolute; inset-block-start: 0; inset-inline: 12px; border-top: 1px solid var(--kit-border);
+}
+@container notes (max-width: 640px) {
+  :root[data-look="clean"] .note-row__meta > * { min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* ------------------------- Settings › Bring from other apps ------------------------- */
+
+/* import/page.js: each app with how to get its export out, then what was found and what came. */
+.notes-import { display: grid; gap: var(--look-gutter); }
+.notes-import__apps { display: grid; }
+.notes-import__app { padding-block: 10px; border-block-end: 1px solid var(--kit-border); }
+.notes-import__app:first-child { padding-block-start: 0; }
+.notes-import__name { margin: 0; font-size: var(--look-body); font-weight: 600; cursor: pointer; }
+.notes-import__how { display: grid; gap: 6px; padding-block-start: 8px; }
+.notes-import__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.notes-import__lead, .notes-import__working { margin: 0; }
+.notes-import__big { margin: 0; font-weight: 600; }
+.notes-import__warn { margin: 0; color: var(--kit-danger); }
+.notes-import__progress { inline-size: 100%; }
+.notes-import__lost summary { cursor: pointer; }
+.notes-import__lost ul { margin-block: 6px 0; padding-inline-start: 20px; color: var(--kit-muted); }
+
+/* --------------------------------- printing -------------------------------- */
+
+/* Print or save as PDF (main.js print()): the note alone, put at the end of the page while the
+   dialog is open, and everything else out, so no scrolling box cuts it at the first page. */
+.print-note { display: none; }
+
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body > :not(.print-note) { display: none !important; }
+  .print-note { display: block; }
+  .print-note img { max-width: 100%; break-inside: avoid; }
+  .print-note pre, .print-note table, .print-note blockquote { break-inside: avoid; }
+}

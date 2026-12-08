@@ -1,0 +1,111 @@
+/* A note's public page (shared.html, js/shared-page.js), over the kit's tokens and base
+   (suite/tokens.css, suite/kit.css): Cronum's cream ground and ink, Notes' violet for its links,
+   and the note itself as the kit draws Markdown (.kit-md), on a sheet as wide as a note in the app.
+   Nothing scrolls sideways but a table or a block of code, inside itself. */
+
+/* The page's frame (its ground, the column, the bar, the footer, embedded, gone) is the kit's
+   (suite/public-page.css, linked before this sheet); this one draws the note, a little wider.
+   A note with a wide table widens the column to fit it, up to 1180 px and never past the screen;
+   its text keeps the width it reads best at (--sp-measure). */
+.sp-body { --sp-glow: color-mix(in oklab, var(--kit-accent) 12%, transparent); }
+.sp { width: fit-content; min-width: min(760px, 100%); max-width: min(1180px, 100%); }
+
+/* ---------------------------------- note ---------------------------------- */
+
+/* The note on its sheet: the kit's Markdown, a little larger, as the app's note body. */
+.sp-note {
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: 20px;
+  padding: 26px 22px 18px;
+  box-shadow: 0 18px 40px -30px rgb(0 0 0 / 0.35);
+  min-width: 0;
+  --sp-sheet: var(--kit-panel);
+  --sp-measure: 630px;
+  --sp-head: color-mix(in oklab, var(--kit-text) 5%, var(--sp-sheet));
+}
+.sp-note > .kit-md { font-size: 16.5px; }
+.sp-note > .kit-md > :not(table) { max-width: var(--sp-measure); }
+/* Its first line is its title, as in the app: big, whatever it was written as. */
+.sp-note .sp-note__title {
+  font-family: var(--cr-font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 6.4vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.sp-note .sp-note__by {
+  margin: 0 0 22px;
+  color: var(--kit-muted); font-size: 14px; line-height: 1.4;
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+}
+.sp-note__by time { font-variant-numeric: tabular-nums; }
+.sp-note .kit-md img { display: block; margin: 6px 0; background: #fff; }
+.sp-note .kit-md p:has(> img:only-child) { margin-bottom: .9em; }
+
+@media (min-width: 640px) {
+  .sp-note { padding: 40px 48px 30px; }
+}
+
+/* --------------------------------- tables --------------------------------- */
+
+/* A table as wide as it reads well (js/shared-page.js marks its columns), never squeezed until its
+   words break letter by letter: past the sheet it scrolls inside itself, with a shadow on the side
+   there is more, and its first column (what each row is) stays in place when it is narrow. */
+.sp-note .kit-md table {
+  width: max-content; max-width: 100%;
+  border-collapse: separate; border-spacing: 0;
+  border: 1px solid var(--kit-border); border-radius: 12px;
+  margin: .25em 0 1.1em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  background:
+    linear-gradient(to right, var(--sp-sheet) 30%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--sp-sheet) 30%, transparent) right / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .22), transparent) left / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .22), transparent) right / 14px 100% no-repeat scroll,
+    var(--sp-sheet);
+}
+.sp-note .kit-md th, .sp-note .kit-md td {
+  border: 0;
+  border-inline-end: 1px solid var(--kit-border);
+  border-bottom: 1px solid var(--kit-border);
+  padding: 8px 12px;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.sp-note .kit-md tr > :last-child { border-inline-end: 0; }
+.sp-note .kit-md tbody tr:last-child > * { border-bottom: 0; }
+.sp-note .kit-md th { font-weight: 600; vertical-align: bottom; background: var(--sp-head); }
+.sp-note .kit-md td.sp-cell--key { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--sp-sheet); }
+.sp-note .kit-md th.sp-cell--key { position: sticky; inset-inline-start: 0; z-index: 1; }
+.sp-note .kit-md td.sp-cell--short { white-space: nowrap; }
+/* A sentence keeps room to be read; an address or a word longer than that room breaks in it. */
+.sp-note .kit-md td.sp-cell--long { min-width: 15em; overflow-wrap: anywhere; }
+.sp-note .kit-md .sp-cell--amount { text-align: end; }
+
+/* On paper nothing scrolls: the table wraps to the page's width. */
+@media print {
+  .sp { width: auto; min-width: 0; max-width: none; }
+  .sp-note .kit-md table { width: auto; background: none; }
+  .sp-note .kit-md .sp-cell--key { position: static; }
+  .sp-note .kit-md td.sp-cell--short { white-space: normal; }
+  .sp-note .kit-md td.sp-cell--long { min-width: 0; }
+}
+
+/* -------------------------------- embedded -------------------------------- */
+
+/* Embedded in another site: the note on the frame's own ground instead of a sheet over it. */
+.sp-embedded .sp-note { background: none; border: 0; box-shadow: none; padding: 4px 4px 0; --sp-sheet: var(--kit-bg); }
+
+/* Embedded where the owner's plan doesn't embed: the kit's card (with the foot under it), and the way
+   to the page itself as the bar's button looks. */
+.sp-refused { gap: 10px; }
+.sp-refused__open {
+  padding: 8px 16px; border-radius: 999px;
+  background: var(--cr-ink); color: var(--cr-cream);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+:root[data-theme="dark"] .sp-refused__open { background: var(--cr-cream); color: var(--cr-ink); }

@@ -1,0 +1,36 @@
+{
+  "activeNotes": [
+    {
+      "id": "8f2a6c3e1b7d4e5f9a0b1c2d3e4f5a6b",
+      "content": "Shopping list\r\nEggs\r\nCoffee",
+      "creationDate": "2024-02-01T08:00:00.000Z",
+      "lastModified": "2024-02-03T09:15:00.000Z",
+      "tags": [
+        "home"
+      ],
+      "pinned": true
+    },
+    {
+      "id": "1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e",
+      "content": "# Reading\n\n*Short* notes in **Markdown**.",
+      "creationDate": "2024-03-01T10:00:00.000Z",
+      "lastModified": "2024-03-01T10:00:00.000Z",
+      "markdown": true,
+      "publicURL": "http://simp.ly/p/abc123"
+    },
+    {
+      "id": "aa11bb22cc33dd44ee55ff6677889900",
+      "content": "- first item is a list\n- second",
+      "creationDate": "2024-04-01T10:00:00.000Z",
+      "lastModified": "2024-04-02T10:00:00.000Z"
+    }
+  ],
+  "trashedNotes": [
+    {
+      "id": "ff00ee11dd22cc33bb44aa5566778899",
+      "content": "Old",
+      "creationDate": "2023-01-01T10:00:00.000Z",
+      "lastModified": "2023-01-01T10:00:00.000Z"
+    }
+  ]
+}

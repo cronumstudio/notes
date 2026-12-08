@@ -1,0 +1,19 @@
+{
+  "name": "notes",
+  "version": "0.138.5",
+  "private": true,
+  "description": "Self-hosted notes in Markdown that your AI reads and writes. PWA and MCP server, part of Cronum Work.",
+  "license": "AGPL-3.0-only",
+  "author": { "name": "Martin Andersen (Cronum Studio)", "url": "https://cronumstudio.com" },
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch scripts/dev.js",
+    "test": "node --test \"test/*.test.js\" && node scripts/smoke-test.js",
+    "i18n": "node server/suite/tools/i18n.mjs app ."
+  },
+  "dependencies": {}
+}

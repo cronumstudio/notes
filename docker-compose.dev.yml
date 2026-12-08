@@ -1,0 +1,112 @@
+# Notes in a container, for DEVELOPMENT only.
+#
+# It runs this module on its own with the code mounted from this folder, so a
+# change needs no rebuild. To self-host, run Cronum Work
+# (https://github.com/cronumstudio/work), which includes Notes: this file is
+# not a way to deploy it.
+#
+#   cp .env.example .env
+#   docker compose -f docker-compose.dev.yml up --build
+#
+# The values come from the .env file next to this one.
+#
+services:
+  notes:
+    build: .
+    container_name: notes
+    restart: unless-stopped
+    # Plain start. `node --watch` is not used here: the "file changed" notice
+    # travels through inotify, which doesn't always reach a container from a
+    # mounted folder (a network share, a VM). Reloading is done by polling
+    # (HOT_RELOAD, below).
+    command: ["node", "server/index.js"]
+    ports:
+      # host:container. The left one comes from HOST_PORT in .env, in case
+      # 3462 is already taken on the host: that way this file needn't change.
+      # It only listens on this machine: without the `127.0.0.1`, the port is
+      # open on every interface, and anyone on the same network reaches a
+      # development server with its administrator account.
+      - "127.0.0.1:${HOST_PORT:-3462}:3462"
+    volumes:
+      # The SQLite database (notes.db) and the notes' files (uploads/).
+      - ${DATA_PATH:-./data}:/data
+
+      # --- Live code -----------------------------------------------------
+      # The container reads the code from these folders instead of the copy
+      # inside the image, so there is no rebuild for every change:
+      #   · public/ (web) → reload the page and that's it
+      #   · server/ (API) → restarts by itself in ~2 s (HOT_RELOAD)
+      - ${PROJECT_PATH:-.}/server:/app/server:ro
+      - ${PROJECT_PATH:-.}/public:/app/public:ro
+      # Maintenance utilities (copies of the data, password reset), to use
+      # them with "docker exec" without rebuilding the image.
+      - ${PROJECT_PATH:-.}/scripts:/app/scripts:ro
+      - ${PROJECT_PATH:-.}/package.json:/app/package.json:ro
+    environment:
+      TZ: ${TZ:-UTC}
+      PORT: 3462
+      # Hot reload: every two seconds it checks whether anything in server/
+      # changed and, if so, restarts itself. It only makes sense with the code
+      # mounted from outside, which is what this compose does.
+      HOT_RELOAD: ${HOT_RELOAD:-true}
+      BASE_URL: ${BASE_URL:-http://localhost:3462}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      # Empty: a random password is printed once in the log on the first start.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Empty: generated on the first start and kept in the database.
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Secure cookies: automatic when BASE_URL starts with https://
+      SECURE_COOKIES: ${SECURE_COOKIES:-}
+      # Proxies in front of Notes whose X-Forwarded-For is believed: true = one (the
+      # reverse proxy), a number = that many (e.g. 2 with a CDN in front), false = none.
+      # Nothing sits in front of this container, so none: believing the header
+      # would let any client pick the address the sign-in brake counts.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Plans: empty keeps Notes free and unlimited (suite-core docs/architecture.md §8)
+      PLANS: ${PLANS:-}
+      DEFAULT_PLAN: ${DEFAULT_PLAN:-}
+      # Built-in OAuth for the MCP; "off" leaves only manual tokens (suite-core docs/architecture.md §7)
+      MCP_OAUTH: ${MCP_OAUTH:-}
+      # Accounts with WorkOS AuthKit (suite-core docs/architecture.md §7); unset keeps local accounts
+      AUTH_PROVIDER: ${AUTH_PROVIDER:-}
+      WORKOS_API_KEY: ${WORKOS_API_KEY:-}
+      WORKOS_CLIENT_ID: ${WORKOS_CLIENT_ID:-}
+      WORKOS_AUTHKIT_DOMAIN: ${WORKOS_AUTHKIT_DOMAIN:-}
+      WORKOS_MCP_AUDIENCE: ${WORKOS_MCP_AUDIENCE:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      # Accounts from an OpenID Connect provider, with AUTH_PROVIDER=oidc (suite-core docs/architecture.md §7)
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_SCOPES: ${OIDC_SCOPES:-}
+      OIDC_NAME: ${OIDC_NAME:-}
+      # Who may create an account: admin (the default) or open
+      SIGNUP: ${SIGNUP:-}
+      # Outgoing mail: confirmations, new passwords, invitations. Empty: the server's log
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-}
+      MAIL_SECURE: ${MAIL_SECURE:-}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      # Where /.well-known/security.txt sends reports of a security problem
+      SECURITY_CONTACT: ${SECURITY_CONTACT:-}
+      # Emails to whoever runs the install when the server fails (needs mail)
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      # Who push services write to if something goes wrong with notifications
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # Owner of the data files (optional; see .env.example)
+      PUID: ${PUID:-}
+      PGID: ${PGID:-}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3462/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
